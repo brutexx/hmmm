@@ -41,7 +41,9 @@ role AldeaoEmpregado specializes Aldeao {
 
 /// O vínculo entre um aldeão e a profissão que ele exerce.
 ///
-/// Começa quando o aldeão reivindica um bloco de trabalho.
+/// Começa quando o aldeão reivindica um bloco de trabalho. Termina se o
+/// aldeão deixa de reivindicar o bloco antes de negociar pela primeira vez;
+/// depois da primeira troca, não termina mais.
 relator Emprego {
     @mediation [1] -- [1] (const) AldeaoEmpregado
     @mediation [0..*] -- [1] (const) Profissao
@@ -49,11 +51,6 @@ relator Emprego {
 
 /// Um aldeão empregado que reivindica um bloco de trabalho.
 role AldeaoEmpregadoComBloco specializes AldeaoEmpregado
-
-/// Um aldeão só é empregado enquanto reivindica um bloco ou depois de ter
-/// negociado. Os dois casos podem valer ao mesmo tempo.
-complete genset sustentacaoDoEmprego
-    where AldeaoEmpregadoComBloco, AldeaoComProfissaoFixada specializes AldeaoEmpregado
 
 /// A ligação entre um aldeão empregado e o bloco de trabalho que ele reivindicou.
 ///
@@ -83,11 +80,11 @@ event Troca
 /// Um jogador negociou com um aldeão.
 @participation relation Jogador (const) [1] -- negociouEm -- [0..*] (addOnly) Troca
 
-/// Um aldeão empregado que já negociou ao menos uma vez.
+/// Um aldeão que já negociou ao menos uma vez.
 ///
 /// Só um aldeão empregado negocia, e a primeira troca fixa a profissão dele:
 /// o emprego não termina mais, nem se o bloco de trabalho for destruído.
-historicalRole AldeaoComProfissaoFixada specializes AldeaoEmpregado derivedFrom Aldeao.negociouEm
+historicalRole AldeaoComProfissaoFixada specializes Aldeao derivedFrom Aldeao.negociouEm
 
 /// Um tipo de item do jogo, como esmeralda, trigo ou livro encantado.
 ///
