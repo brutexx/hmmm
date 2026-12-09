@@ -50,7 +50,7 @@
     },
     "hmmm::AldeaoAdulto": {
       "x": 520,
-      "y": 16
+      "y": 72
     },
     "hmmm::AldeaoSaudavel": {
       "x": 200,
@@ -133,7 +133,7 @@
       "y": 296
     },
     "hmmm::AldeaoEmpregado": {
-      "x": 264,
+      "x": 272,
       "y": 120
     },
     "hmmm::TipoDeItem": {

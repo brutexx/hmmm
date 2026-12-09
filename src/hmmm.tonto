@@ -25,10 +25,19 @@ disjoint complete genset saúde
     where AldeaoSaudavel, AldeaoZumbi specializes Aldeao
 
 /// Uma profissão de aldeão, como açougueiro ou clérigo.
+///
+/// As instâncias são as profissões, e não os aldeões que as exercem.
 type Profissao
 
 /// Um aldeão que exerce uma profissão.
-role AldeaoEmpregado specializes Aldeao {
+///
+/// Um aldeão é empregado porque reivindica um bloco de trabalho, porque já
+/// negociou, ou pelas duas coisas.
+mixin AldeaoEmpregado of functional-complexes {
+    /// A profissão que o aldeão exerce. Só muda se o aldeão ficar
+    /// desempregado e depois reivindicar o bloco de outra profissão, o que
+    /// deixa de acontecer depois da primeira troca.
+    @instantiation [0..*] -- [1] Profissao
     /// Os pontos de experiência que o aldeão acumulou negociando.
     experiencia: number
     /// O nível que o aldeão alcançou na profissão. Decorre da experiência:
@@ -37,20 +46,8 @@ role AldeaoEmpregado specializes Aldeao {
     nivel: NivelDeProfissao
 }
 
-
-
-/// O vínculo entre um aldeão e a profissão que ele exerce.
-///
-/// Começa quando o aldeão reivindica um bloco de trabalho. Termina se o
-/// aldeão deixa de reivindicar o bloco antes de negociar pela primeira vez;
-/// depois da primeira troca, não termina mais.
-relator Emprego {
-    @mediation [1] -- [1] (const) AldeaoEmpregado
-    @mediation [0..*] -- [1] (const) Profissao
-}
-
 /// Um aldeão empregado que reivindica um bloco de trabalho.
-role AldeaoEmpregadoComBloco specializes AldeaoEmpregado
+role AldeaoEmpregadoComBloco specializes Aldeao, AldeaoEmpregado
 
 /// A ligação entre um aldeão empregado e o bloco de trabalho que ele reivindicou.
 ///
@@ -59,16 +56,6 @@ role AldeaoEmpregadoComBloco specializes AldeaoEmpregado
 relator Reivindicacao {
     @mediation [1] -- [1] (const) AldeaoEmpregadoComBloco
     @mediation [0..1] -- [1] (const) BlocoDeTrabalho
-}
-
-/// Um aldeão empregado como açougueiro, profissão ligada ao defumador.
-role Açougueiro (instanceOf Profissao) specializes AldeaoEmpregado
-/// Um aldeão empregado como clérigo, profissão ligada ao suporte de poções.
-role Clérigo (instanceOf Profissao) specializes AldeaoEmpregado
-disjoint genset profissão {
-    general AldeaoEmpregado
-    categorizer Profissao
-    specifics Açougueiro, Clérigo
 }
 
 /// Um jogador e um aldeão negociaram: o jogador entregou os itens pedidos
@@ -83,8 +70,12 @@ event Troca
 /// Um aldeão que já negociou ao menos uma vez.
 ///
 /// Só um aldeão empregado negocia, e a primeira troca fixa a profissão dele:
-/// o emprego não termina mais, nem se o bloco de trabalho for destruído.
-historicalRole AldeaoComProfissaoFixada specializes Aldeao derivedFrom Aldeao.negociouEm
+/// o aldeão não deixa mais de ser empregado, nem se o bloco de trabalho for
+/// destruído.
+historicalRole AldeaoComProfissaoFixada specializes Aldeao, AldeaoEmpregado derivedFrom Aldeao.negociouEm
+
+complete genset formasDeEmprego
+    where AldeaoEmpregadoComBloco, AldeaoComProfissaoFixada specializes AldeaoEmpregado
 
 /// Um tipo de item do jogo, como esmeralda, trigo ou livro encantado.
 ///
