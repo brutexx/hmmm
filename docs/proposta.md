@@ -70,7 +70,7 @@ A ontologia torna esse conhecimento **explícito, consistente e consultável**. 
 
 1. O item X pode ser obtido por troca com algum aldeão?
 2. Qual profissão, em qual nível, pode oferecer o item X?
-3. Quais itens oferecidos por trocas não podem ser obtidos de nenhuma outra forma?
+3. Quais itens só podem ser obtidos por troca com aldeões de uma única profissão?
 
 ### Profissões e blocos de trabalho
 
