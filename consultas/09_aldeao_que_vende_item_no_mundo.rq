@@ -1,0 +1,29 @@
+# CQ 09 — Algum aldeão de um mundo vende o item X atualmente?
+# Parâmetro: substitua o IRI em VALUES ?itemX.
+#
+# O mundo é o banco ou grafo nomeado consultado. Ofertas esgotadas são
+# excluídas comparando usos com usosMaximos.
+
+PREFIX hmmm: <http://www.semanticweb.org/bruno-vitor/ontologies/2026/11/hmmm#>
+PREFIX item: <http://www.semanticweb.org/bruno-vitor/ontologies/2026/11/hmmm/dados/item/>
+
+SELECT DISTINCT ?aldeao ?profissao ?oferta ?tipoOferta
+       ?quantidadeOferecida ?usos ?usosMaximos
+WHERE {
+    VALUES ?itemX { item:rabbit_stew }
+
+    ?oferta a ?tipoOferta ;
+        hmmm:OfertaDeTroca.inheresInAldeaoEmpregado ?aldeao ;
+        hmmm:OfertaDeTroca.quantidadeOferecida ?quantidadeOferecida ;
+        hmmm:OfertaDeTroca.usos ?usos .
+
+    ?tipoOferta a hmmm:TipoDeOferta ;
+        hmmm:TipoDeOferta.oferece ?itemX ;
+        hmmm:TipoDeOferta.usosMaximos ?usosMaximos .
+
+    ?aldeao a ?profissao .
+    ?profissao a hmmm:Profissao .
+
+    FILTER (?usos < ?usosMaximos)
+}
+ORDER BY ?aldeao ?oferta

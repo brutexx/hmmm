@@ -1,0 +1,46 @@
+# CQ 08 — Um aldeão já empregado com a profissão P ainda pode vir a oferecer
+# o item X, considerando os níveis que ainda não desbloqueou?
+# Parâmetros: substitua os IRIs em VALUES ?aldeaoA e VALUES ?itemX.
+# A profissão P é obtida do próprio aldeão.
+#
+# O gUFO não exporta a ordem do enum NivelDeProfissao; as tabelas VALUES
+# abaixo a explicitam. O resultado mostra possibilidades do catálogo, não a
+# garantia de que o sorteio do jogo escolherá a oferta.
+
+PREFIX hmmm: <http://www.semanticweb.org/bruno-vitor/ontologies/2026/11/hmmm#>
+PREFIX item: <http://www.semanticweb.org/bruno-vitor/ontologies/2026/11/hmmm/dados/item/>
+PREFIX mundo: <http://www.semanticweb.org/bruno-vitor/ontologies/2026/11/hmmm/dados/mundo-teste/>
+
+SELECT DISTINCT ?aldeao ?profissao ?nivelAtual ?nivelFuturo ?tipoOferta ?itemX
+WHERE {
+    VALUES ?aldeao { mundo:aldeao-1 }
+    VALUES ?itemX { item:cooked_chicken }
+
+    VALUES (?nivelAtual ?ordemAtual) {
+        (hmmm:NivelDeProfissao.Novato 1)
+        (hmmm:NivelDeProfissao.Aprendiz 2)
+        (hmmm:NivelDeProfissao.Qualificado 3)
+        (hmmm:NivelDeProfissao.Experiente 4)
+        (hmmm:NivelDeProfissao.Mestre 5)
+    }
+
+    VALUES (?nivelFuturo ?ordemFutura) {
+        (hmmm:NivelDeProfissao.Novato 1)
+        (hmmm:NivelDeProfissao.Aprendiz 2)
+        (hmmm:NivelDeProfissao.Qualificado 3)
+        (hmmm:NivelDeProfissao.Experiente 4)
+        (hmmm:NivelDeProfissao.Mestre 5)
+    }
+
+    ?aldeao hmmm:AldeaoEmpregado.nivel ?nivelAtual ;
+        a ?profissao .
+    ?profissao a hmmm:Profissao .
+
+    ?tipoOferta a hmmm:TipoDeOferta ;
+        hmmm:TipoDeOferta.pertenceA ?profissao ;
+        hmmm:TipoDeOferta.nivel ?nivelFuturo ;
+        hmmm:TipoDeOferta.oferece ?itemX .
+
+    FILTER (?ordemFutura > ?ordemAtual)
+}
+ORDER BY ?ordemFutura ?tipoOferta

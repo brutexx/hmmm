@@ -1,0 +1,17 @@
+# CQ 07 — Quais profissões compram o item X em troca de esmeraldas?
+# Parâmetro: substitua o IRI em VALUES ?itemX.
+# Considera X tanto no primeiro quanto no segundo item pedido.
+
+PREFIX hmmm: <http://www.semanticweb.org/bruno-vitor/ontologies/2026/11/hmmm#>
+PREFIX item: <http://www.semanticweb.org/bruno-vitor/ontologies/2026/11/hmmm/dados/item/>
+
+SELECT DISTINCT ?profissao ?tipoOferta
+WHERE {
+    VALUES ?itemX { item:chicken }
+
+    ?tipoOferta a hmmm:TipoDeOferta ;
+        (hmmm:TipoDeOferta.pede|hmmm:TipoDeOferta.pedeTambem) ?itemX ;
+        hmmm:TipoDeOferta.oferece item:emerald ;
+        hmmm:TipoDeOferta.pertenceA ?profissao .
+}
+ORDER BY ?profissao ?tipoOferta

@@ -1,0 +1,24 @@
+# CQ 05 — Um aldeão com a profissão X ainda pode mudar de profissão, ou ela
+# já está fixada por uma troca?
+# Não tem parâmetros: classifica todos os aldeões com profissão explícita.
+#
+# A ausência de troca registrada só permite concluir que a profissão pode
+# mudar quando o A-box do mundo estiver completo.
+
+PREFIX hmmm: <http://www.semanticweb.org/bruno-vitor/ontologies/2026/11/hmmm#>
+
+SELECT DISTINCT ?aldeao ?profissao ?situacao
+WHERE {
+    ?aldeao a ?profissao .
+    ?profissao a hmmm:Profissao .
+
+    BIND(
+        IF(
+            EXISTS { ?aldeao hmmm:Aldeao.negociouEm ?troca } ||
+            EXISTS { ?aldeao a hmmm:AldeaoComProfissaoFixada },
+            "fixada por troca",
+            "pode mudar; nenhuma troca registrada"
+        ) AS ?situacao
+    )
+}
+ORDER BY ?profissao ?aldeao

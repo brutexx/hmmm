@@ -1,0 +1,16 @@
+# CQ 02 — Qual profissão, em qual nível, pode oferecer o item X?
+# Parâmetro: substitua o IRI em VALUES ?itemX.
+
+PREFIX hmmm: <http://www.semanticweb.org/bruno-vitor/ontologies/2026/11/hmmm#>
+PREFIX item: <http://www.semanticweb.org/bruno-vitor/ontologies/2026/11/hmmm/dados/item/>
+
+SELECT DISTINCT ?profissao ?nivel ?tipoOferta
+WHERE {
+    VALUES ?itemX { item:rabbit_stew }
+
+    ?tipoOferta a hmmm:TipoDeOferta ;
+        hmmm:TipoDeOferta.oferece ?itemX ;
+        hmmm:TipoDeOferta.pertenceA ?profissao ;
+        hmmm:TipoDeOferta.nivel ?nivel .
+}
+ORDER BY ?profissao ?nivel ?tipoOferta

@@ -1,0 +1,19 @@
+# CQ 03 — Quais itens só podem ser obtidos por troca com aldeões de uma
+# única profissão?
+# Não tem parâmetros.
+#
+# A exclusividade é calculada sobre o catálogo carregado. Para responder pelo
+# jogo inteiro, o grafo precisa conter todas as profissões e ofertas.
+
+PREFIX hmmm: <http://www.semanticweb.org/bruno-vitor/ontologies/2026/11/hmmm#>
+
+SELECT ?item (SAMPLE(?profissao) AS ?unicaProfissao)
+       (COUNT(DISTINCT ?profissao) AS ?totalProfissoes)
+WHERE {
+    ?tipoOferta a hmmm:TipoDeOferta ;
+        hmmm:TipoDeOferta.oferece ?item ;
+        hmmm:TipoDeOferta.pertenceA ?profissao .
+}
+GROUP BY ?item
+HAVING (COUNT(DISTINCT ?profissao) = 1)
+ORDER BY ?item

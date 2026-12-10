@@ -1,0 +1,18 @@
+# CQ 01 — O item X pode ser obtido por troca com algum aldeão?
+# Parâmetro: substitua o IRI em VALUES ?itemX.
+# Resultado vazio = nenhuma oferta conhecida no grafo; não prova que o item
+# seja impossível de obter se o catálogo estiver incompleto.
+
+PREFIX hmmm: <http://www.semanticweb.org/bruno-vitor/ontologies/2026/11/hmmm#>
+PREFIX item: <http://www.semanticweb.org/bruno-vitor/ontologies/2026/11/hmmm/dados/item/>
+
+SELECT DISTINCT ?itemX ?tipoOferta ?profissao ?nivel
+WHERE {
+    VALUES ?itemX { item:rabbit_stew }
+
+    ?tipoOferta a hmmm:TipoDeOferta ;
+        hmmm:TipoDeOferta.oferece ?itemX ;
+        hmmm:TipoDeOferta.pertenceA ?profissao ;
+        hmmm:TipoDeOferta.nivel ?nivel .
+}
+ORDER BY ?profissao ?nivel ?tipoOferta

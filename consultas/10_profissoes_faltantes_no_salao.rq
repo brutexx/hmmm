@@ -1,0 +1,42 @@
+# CQ 10 — Quais profissões ainda faltam no salão de troca de um mundo para
+# cobrir todos os itens desejados?
+# Parâmetro: substitua a lista em VALUES ?itemDesejado.
+#
+# O mundo é o banco ou grafo nomeado consultado. A consulta retorna as
+# profissões ausentes que podem oferecer cada item ainda não coberto pelas
+# profissões presentes. Se houver várias candidatas para o mesmo item, elas
+# são alternativas; a consulta não calcula o menor conjunto de profissões.
+# Itens sem nenhuma oferta conhecida no catálogo não aparecem no resultado.
+
+PREFIX hmmm: <http://www.semanticweb.org/bruno-vitor/ontologies/2026/11/hmmm#>
+PREFIX item: <http://www.semanticweb.org/bruno-vitor/ontologies/2026/11/hmmm/dados/item/>
+
+SELECT DISTINCT ?itemDesejado ?profissaoFaltante ?nivel
+WHERE {
+    VALUES ?itemDesejado {
+        item:rabbit_stew
+        item:ender_pearl
+        item:experience_bottle
+    }
+
+    # Profissão ausente que pode oferecer o item desejado.
+    ?tipoCandidato a hmmm:TipoDeOferta ;
+        hmmm:TipoDeOferta.oferece ?itemDesejado ;
+        hmmm:TipoDeOferta.pertenceA ?profissaoFaltante ;
+        hmmm:TipoDeOferta.nivel ?nivel .
+
+    FILTER NOT EXISTS {
+        ?aldeaoPresente a ?profissaoFaltante .
+    }
+
+    # O item ainda não é coberto por nenhuma profissão presente no salão.
+    FILTER NOT EXISTS {
+        ?aldeaoPresente a ?profissaoPresente .
+        ?profissaoPresente a hmmm:Profissao .
+
+        ?tipoPresente a hmmm:TipoDeOferta ;
+            hmmm:TipoDeOferta.oferece ?itemDesejado ;
+            hmmm:TipoDeOferta.pertenceA ?profissaoPresente .
+    }
+}
+ORDER BY ?itemDesejado ?profissaoFaltante ?nivel

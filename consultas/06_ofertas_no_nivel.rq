@@ -1,0 +1,28 @@
+# CQ 06 — Quais ofertas um aldeão desbloqueia ao atingir o nível Y?
+# Parâmetros: substitua os IRIs em VALUES ?aldeaoA e VALUES ?nivelY.
+#
+# Retorna os tipos de oferta possíveis para a profissão naquele nível e,
+# quando existir, a oferta concreta que o aldeão efetivamente tem.
+
+PREFIX hmmm: <http://www.semanticweb.org/bruno-vitor/ontologies/2026/11/hmmm#>
+PREFIX mundo: <http://www.semanticweb.org/bruno-vitor/ontologies/2026/11/hmmm/dados/mundo-teste/>
+
+SELECT DISTINCT ?aldeao ?profissao ?nivel ?tipoOferta ?itemOferecido ?oferta
+WHERE {
+    VALUES ?aldeao { mundo:aldeao-2 }
+    VALUES ?nivel { hmmm:NivelDeProfissao.Aprendiz }
+
+    ?aldeao a ?profissao .
+    ?profissao a hmmm:Profissao .
+
+    ?tipoOferta a hmmm:TipoDeOferta ;
+        hmmm:TipoDeOferta.pertenceA ?profissao ;
+        hmmm:TipoDeOferta.nivel ?nivel ;
+        hmmm:TipoDeOferta.oferece ?itemOferecido .
+
+    OPTIONAL {
+        ?oferta a ?tipoOferta ;
+            hmmm:OfertaDeTroca.inheresInAldeaoEmpregado ?aldeao .
+    }
+}
+ORDER BY ?tipoOferta ?oferta

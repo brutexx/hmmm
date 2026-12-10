@@ -1,0 +1,17 @@
+# CQ 04 — Qual bloco de trabalho um aldeão precisa reivindicar para assumir
+# a profissão X?
+# Parâmetro: substitua o IRI em VALUES ?profissaoX.
+#
+# Requer a A-box dos tipos de bloco e da relação `determina`. O exemplo atual
+# ainda não contém esses indivíduos.
+
+PREFIX hmmm: <http://www.semanticweb.org/bruno-vitor/ontologies/2026/11/hmmm#>
+PREFIX profissao: <http://www.semanticweb.org/bruno-vitor/ontologies/2026/11/hmmm/dados/profissao/>
+
+SELECT DISTINCT ?profissaoX ?tipoBloco
+WHERE {
+    VALUES ?profissaoX { profissao:butcher }
+
+    ?tipoBloco hmmm:TipoDeBlocoDeTrabalho.determina ?profissaoX .
+}
+ORDER BY ?tipoBloco
