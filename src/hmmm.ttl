@@ -63,8 +63,26 @@ hmmm:Profissao a owl:Class ;
 
 As instâncias são as profissões, e não os aldeões que as exercem.""" ;
     rdfs:isDefinedBy <http://www.semanticweb.org/bruno-vitor/ontologies/2026/11/hmmm> ;
-    rdfs:subClassOf gufo:Type ;
+    rdfs:subClassOf
+        gufo:Type,
+        [ a owl:Restriction ;
+          owl:onProperty [ owl:inverseOf hmmm:TipoDeBlocoDeTrabalho.determina ] ;
+          owl:someValuesFrom hmmm:TipoDeBlocoDeTrabalho ] ;
     gufo:partitions hmmm:AldeaoEmpregado .
+
+hmmm:TipoDeBlocoDeTrabalho a owl:Class ;
+    rdfs:label "TipoDeBlocoDeTrabalho" ;
+    rdfs:comment """Um tipo de bloco de trabalho, como o defumador ou o suporte de poções.
+
+As instâncias são os tipos de bloco, e não os blocos colocados em um
+mundo.""" ;
+    rdfs:isDefinedBy <http://www.semanticweb.org/bruno-vitor/ontologies/2026/11/hmmm> ;
+    rdfs:subClassOf
+        gufo:Type,
+        [ a owl:Restriction ;
+          owl:onProperty hmmm:TipoDeBlocoDeTrabalho.determina ;
+          owl:someValuesFrom hmmm:Profissao ] ;
+    gufo:partitions hmmm:BlocoDeTrabalho .
 
 hmmm:AldeaoEmpregado a owl:Class, gufo:Mixin ;
     rdfs:label "AldeaoEmpregado" ;
@@ -338,6 +356,16 @@ hmmm:OfertaDeTroca.usos a owl:DatatypeProperty ;
     rdfs:range xsd:decimal ;
     rdfs:subPropertyOf gufo:hasQualityValue .
 
+hmmm:TipoDeBlocoDeTrabalho.determina a owl:ObjectProperty ;
+    rdfs:label "determina" ;
+    rdfs:comment """A profissão que um aldeão assume ao reivindicar um bloco deste tipo.
+
+Cada profissão tem um único tipo de bloco de trabalho, e cada tipo de
+bloco serve a uma única profissão.""" ;
+    rdfs:isDefinedBy <http://www.semanticweb.org/bruno-vitor/ontologies/2026/11/hmmm> ;
+    rdfs:domain hmmm:TipoDeBlocoDeTrabalho ;
+    rdfs:range hmmm:Profissao .
+
 hmmm:Reivindicacao.mediatesAldeaoEmpregadoComBloco a owl:ObjectProperty, owl:FunctionalProperty ;
     rdfs:label "Reivindicacao.mediatesAldeaoEmpregadoComBloco" ;
     rdfs:isDefinedBy <http://www.semanticweb.org/bruno-vitor/ontologies/2026/11/hmmm> ;
@@ -419,6 +447,7 @@ hmmm:OfertaDeTroca.manifestouSeEm a owl:ObjectProperty, owl:InverseFunctionalPro
         hmmm:OfertaDeTroca
         hmmm:Profissao
         hmmm:Reivindicacao
+        hmmm:TipoDeBlocoDeTrabalho
         hmmm:TipoDeItem
         hmmm:TipoDeOferta
         hmmm:Troca
