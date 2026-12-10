@@ -1,12 +1,16 @@
 # Dados de teste para experimentar as consultas antes de
 # existirem os scripts de importação.
 #
-# Catálogo: todas as ofertas do açougueiro e do clérigo na Java Edition,
-# segundo a Minecraft Wiki (https://minecraft.wiki/w/Trading).
+# Catálogo de ofertas: todas as ofertas do açougueiro e do clérigo na Java
+# Edition, segundo a Minecraft Wiki (https://minecraft.wiki/w/Trading).
+# Profissões e blocos de trabalho: as 13 profissões com bancada na Java
+# Edition, segundo a Minecraft Wiki
+# (https://pt.minecraft.wiki/w/Alde%C3%A3o#Profissões, acesso em 2026-12-10).
 # Mundo: dois aldeões, um jogador e uma troca inventados.
 #
-# Os IRIs de itens e de profissões usam o identificador do jogo
-# (minecraft:chicken -> item:chicken, minecraft:butcher -> profissao:butcher).
+# Os IRIs de itens, profissões e tipos de bloco usam o identificador do jogo
+# (minecraft:chicken -> item:chicken, minecraft:butcher -> profissao:butcher,
+# minecraft:smoker -> tipoBloco:smoker).
 # Os tipos de oferta seguem <profissão>-<nível>-<item pedido>-<item oferecido>.
 
 @prefix rdfs:  <http://www.w3.org/2000/01/rdf-schema#> .
@@ -14,20 +18,135 @@
 @prefix hmmm:  <http://www.semanticweb.org/bruno-vitor/ontologies/2026/11/hmmm#> .
 @prefix item:  <http://www.semanticweb.org/bruno-vitor/ontologies/2026/11/hmmm/dados/item/> .
 @prefix profissao: <http://www.semanticweb.org/bruno-vitor/ontologies/2026/11/hmmm/dados/profissao/> .
+@prefix tipoBloco: <http://www.semanticweb.org/bruno-vitor/ontologies/2026/11/hmmm/dados/tipo-de-bloco/> .
 @prefix tipo:  <http://www.semanticweb.org/bruno-vitor/ontologies/2026/11/hmmm/dados/tipo-de-oferta/> .
 @prefix mundo: <http://www.semanticweb.org/bruno-vitor/ontologies/2026/11/hmmm/dados/mundo-teste/> .
 
 #################################################################
 #    Profissões
+#    Desempregado e palerma não têm bancada e não entram nesta lista.
 #################################################################
+
+profissao:armorer a hmmm:Profissao, owl:Class ;
+    rdfs:subClassOf hmmm:AldeaoEmpregado ;
+    rdfs:label "Armadureiro"@pt-br .
 
 profissao:butcher a hmmm:Profissao, owl:Class ;
     rdfs:subClassOf hmmm:AldeaoEmpregado ;
     rdfs:label "Açougueiro"@pt-br .
 
+profissao:cartographer a hmmm:Profissao, owl:Class ;
+    rdfs:subClassOf hmmm:AldeaoEmpregado ;
+    rdfs:label "Cartógrafo"@pt-br .
+
 profissao:cleric a hmmm:Profissao, owl:Class ;
     rdfs:subClassOf hmmm:AldeaoEmpregado ;
     rdfs:label "Clérigo"@pt-br .
+
+profissao:farmer a hmmm:Profissao, owl:Class ;
+    rdfs:subClassOf hmmm:AldeaoEmpregado ;
+    rdfs:label "Agricultor"@pt-br .
+
+profissao:fisherman a hmmm:Profissao, owl:Class ;
+    rdfs:subClassOf hmmm:AldeaoEmpregado ;
+    rdfs:label "Pescador"@pt-br .
+
+profissao:fletcher a hmmm:Profissao, owl:Class ;
+    rdfs:subClassOf hmmm:AldeaoEmpregado ;
+    rdfs:label "Flecheiro"@pt-br .
+
+profissao:leatherworker a hmmm:Profissao, owl:Class ;
+    rdfs:subClassOf hmmm:AldeaoEmpregado ;
+    rdfs:label "Coureiro"@pt-br .
+
+profissao:librarian a hmmm:Profissao, owl:Class ;
+    rdfs:subClassOf hmmm:AldeaoEmpregado ;
+    rdfs:label "Bibliotecário"@pt-br .
+
+profissao:mason a hmmm:Profissao, owl:Class ;
+    rdfs:subClassOf hmmm:AldeaoEmpregado ;
+    rdfs:label "Pedreiro"@pt-br .
+
+profissao:shepherd a hmmm:Profissao, owl:Class ;
+    rdfs:subClassOf hmmm:AldeaoEmpregado ;
+    rdfs:label "Pastor"@pt-br .
+
+profissao:toolsmith a hmmm:Profissao, owl:Class ;
+    rdfs:subClassOf hmmm:AldeaoEmpregado ;
+    rdfs:label "Ferramenteiro"@pt-br .
+
+profissao:weaponsmith a hmmm:Profissao, owl:Class ;
+    rdfs:subClassOf hmmm:AldeaoEmpregado ;
+    rdfs:label "Armeiro"@pt-br .
+
+#################################################################
+#    Tipos de bloco de trabalho
+#################################################################
+
+tipoBloco:blast_furnace a hmmm:TipoDeBlocoDeTrabalho, owl:Class ;
+    rdfs:subClassOf hmmm:BlocoDeTrabalho ;
+    hmmm:TipoDeBlocoDeTrabalho.determina profissao:armorer ;
+    rdfs:label "Alto-forno"@pt-br .
+
+tipoBloco:smoker a hmmm:TipoDeBlocoDeTrabalho, owl:Class ;
+    rdfs:subClassOf hmmm:BlocoDeTrabalho ;
+    hmmm:TipoDeBlocoDeTrabalho.determina profissao:butcher ;
+    rdfs:label "Defumador"@pt-br .
+
+tipoBloco:cartography_table a hmmm:TipoDeBlocoDeTrabalho, owl:Class ;
+    rdfs:subClassOf hmmm:BlocoDeTrabalho ;
+    hmmm:TipoDeBlocoDeTrabalho.determina profissao:cartographer ;
+    rdfs:label "Bancada de Cartografia"@pt-br .
+
+tipoBloco:brewing_stand a hmmm:TipoDeBlocoDeTrabalho, owl:Class ;
+    rdfs:subClassOf hmmm:BlocoDeTrabalho ;
+    hmmm:TipoDeBlocoDeTrabalho.determina profissao:cleric ;
+    rdfs:label "Suporte de Poções"@pt-br .
+
+tipoBloco:composter a hmmm:TipoDeBlocoDeTrabalho, owl:Class ;
+    rdfs:subClassOf hmmm:BlocoDeTrabalho ;
+    hmmm:TipoDeBlocoDeTrabalho.determina profissao:farmer ;
+    rdfs:label "Composteira"@pt-br .
+
+tipoBloco:barrel a hmmm:TipoDeBlocoDeTrabalho, owl:Class ;
+    rdfs:subClassOf hmmm:BlocoDeTrabalho ;
+    hmmm:TipoDeBlocoDeTrabalho.determina profissao:fisherman ;
+    rdfs:label "Barril"@pt-br .
+
+tipoBloco:fletching_table a hmmm:TipoDeBlocoDeTrabalho, owl:Class ;
+    rdfs:subClassOf hmmm:BlocoDeTrabalho ;
+    hmmm:TipoDeBlocoDeTrabalho.determina profissao:fletcher ;
+    rdfs:label "Bancada de Arco e Flecha"@pt-br .
+
+tipoBloco:cauldron a hmmm:TipoDeBlocoDeTrabalho, owl:Class ;
+    rdfs:subClassOf hmmm:BlocoDeTrabalho ;
+    hmmm:TipoDeBlocoDeTrabalho.determina profissao:leatherworker ;
+    rdfs:label "Caldeirão"@pt-br .
+
+tipoBloco:lectern a hmmm:TipoDeBlocoDeTrabalho, owl:Class ;
+    rdfs:subClassOf hmmm:BlocoDeTrabalho ;
+    hmmm:TipoDeBlocoDeTrabalho.determina profissao:librarian ;
+    rdfs:label "Atril"@pt-br .
+
+tipoBloco:stonecutter a hmmm:TipoDeBlocoDeTrabalho, owl:Class ;
+    rdfs:subClassOf hmmm:BlocoDeTrabalho ;
+    hmmm:TipoDeBlocoDeTrabalho.determina profissao:mason ;
+    rdfs:label "Cortador de Pedras"@pt-br .
+
+tipoBloco:loom a hmmm:TipoDeBlocoDeTrabalho, owl:Class ;
+    rdfs:subClassOf hmmm:BlocoDeTrabalho ;
+    hmmm:TipoDeBlocoDeTrabalho.determina profissao:shepherd ;
+    rdfs:label "Tear"@pt-br .
+
+tipoBloco:smithing_table a hmmm:TipoDeBlocoDeTrabalho, owl:Class ;
+    rdfs:subClassOf hmmm:BlocoDeTrabalho ;
+    hmmm:TipoDeBlocoDeTrabalho.determina profissao:toolsmith ;
+    rdfs:label "Bancada de Ferraria"@pt-br .
+
+tipoBloco:grindstone a hmmm:TipoDeBlocoDeTrabalho, owl:Class ;
+    rdfs:subClassOf hmmm:BlocoDeTrabalho ;
+    hmmm:TipoDeBlocoDeTrabalho.determina profissao:weaponsmith ;
+    rdfs:label "Rebolo"@pt-br .
 
 #################################################################
 #    Tipos de item
@@ -312,7 +431,7 @@ tipo:cleric-5-emerald-experience_bottle a hmmm:TipoDeOferta, owl:Class ;
 mundo:steve a hmmm:Jogador ;
     rdfs:label "Steve" .
 
-mundo:defumador-1 a hmmm:BlocoDeTrabalho ;
+mundo:defumador-1 a tipoBloco:smoker, hmmm:BlocoDeTrabalho ;
     rdfs:label "Defumador perto do sino" .
 
 # Um açougueiro novato que ainda não negociou: é empregado porque

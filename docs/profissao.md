@@ -53,7 +53,7 @@ mundo:aldeao-1 a profissao:butcher, hmmm:AldeaoEmpregadoComBloco .
 
 - Só um aldeão empregado negocia: na hora de uma `Troca`, o aldeão que participa dela é `AldeaoEmpregado`.
 - A profissão de um `AldeaoComProfissaoFixada` não muda mais.
-- O bloco reivindicado deve ser o da profissão (defumador para açougueiro, suporte de poções para clérigo). Expressar isso exige tipos de bloco ligados a `Profissao`, ainda não modelados.
+- O bloco reivindicado deve ser o da profissão. A A-box de exemplo traz os 13 pares de tipos de bloco e profissões da Java Edition; a estrutura ainda não garante que a `Reivindicacao` de um bloco concreto seja compatível com a profissão do aldeão.
 
 ## Em aberto
 

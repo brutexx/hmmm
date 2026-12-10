@@ -2,8 +2,8 @@
 # a profissão X?
 # Parâmetro: substitua o IRI em VALUES ?profissaoX.
 #
-# Requer a A-box dos tipos de bloco e da relação `determina`. O exemplo atual
-# ainda não contém esses indivíduos.
+# Requer a A-box dos tipos de bloco e da relação `determina`. O exemplo
+# contém os 13 pares da Java Edition entre profissões e tipos de bloco.
 
 PREFIX hmmm: <http://www.semanticweb.org/bruno-vitor/ontologies/2026/11/hmmm#>
 PREFIX profissao: <http://www.semanticweb.org/bruno-vitor/ontologies/2026/11/hmmm/dados/profissao/>
