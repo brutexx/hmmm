@@ -45,12 +45,12 @@
       "y": 24
     },
     "hmmm::AldeaoBebe": {
-      "x": 520,
-      "y": -48
+      "x": 552,
+      "y": -32
     },
     "hmmm::AldeaoAdulto": {
-      "x": 520,
-      "y": 72
+      "x": 552,
+      "y": 40
     },
     "hmmm::AldeaoSaudavel": {
       "x": 200,
@@ -82,11 +82,11 @@
     },
     "hmmm::AldeaoComProfissaoFixada": {
       "x": -56,
-      "y": 112
+      "y": 96
     },
     "hmmm::AldeaoEmpregadoComBloco": {
       "x": -56,
-      "y": 176
+      "y": 168
     },
     "hmmm::Reivindicacao": {
       "x": -16,
@@ -137,20 +137,24 @@
       "y": 120
     },
     "hmmm::TipoDeItem": {
-      "x": 520,
+      "x": 536,
       "y": 616
     },
     "hmmm::TipoDeOferta": {
-      "x": 184,
+      "x": 192,
       "y": 584
     },
     "hmmm::NivelDeProfissao": {
-      "x": 456,
-      "y": 416
+      "x": 472,
+      "y": 392
     },
     "hmmm::OfertaDeTroca": {
-      "x": -192,
+      "x": -208,
       "y": 568
+    },
+    "hmmm::TipoDeBlocoDeTrabalho": {
+      "x": 112,
+      "y": 480
     }
   },
   "edges": {}
