@@ -75,30 +75,18 @@ A ontologia torna esse conhecimento **explícito, consistente e consultável**. 
 ### Profissões e blocos de trabalho
 
 4. Qual bloco de trabalho um aldeão precisa reivindicar para assumir a profissão X?
-5. Quais aldeões podem assumir uma profissão e quais nunca podem (bobos e filhotes)?
-6. Um aldeão com a profissão X ainda pode mudar de profissão, ou ela já está fixada por uma troca?
+5. Um aldeão com a profissão X ainda pode mudar de profissão, ou ela já está fixada por uma troca?
 
 ### Ofertas e níveis
 
-7. Quais ofertas um aldeão desbloqueia ao atingir o nível Y?
-8. Quais profissões compram o item X em troca de esmeraldas?
-9. Um aldeão já empregado com a profissão P ainda pode vir a oferecer o item X, considerando os níveis que ainda não desbloqueou?
-
-### Preço
-
-10. Qual é o preço atual da oferta X do aldeão A para o jogador J, considerando descontos e demanda?
-11. Quais ofertas do aldeão A ficaram mais baratas para o jogador J depois que J o curou?
-12. Qual aldeão de um mundo oferece o item X pelo menor preço?
-
-### Fases e identidade
-
-13. Quais zumbis-aldeões de um mundo eram aldeões com profissão fixada antes da zumbificação?
-14. Ao ser curado, um aldeão mantém quais profissões, níveis e ofertas?
+6. Quais ofertas um aldeão desbloqueia ao atingir o nível Y?
+7. Quais profissões compram o item X em troca de esmeraldas?
+8. Um aldeão já empregado com a profissão P ainda pode vir a oferecer o item X, considerando os níveis que ainda não desbloqueou?
 
 ### Indivíduos de um mundo
 
-15. Algum aldeão de um mundo vende o item X atualmente?
-16. Quais profissões ainda faltam no salão de troca de um mundo para cobrir todos os itens desejados?
+9. Algum aldeão de um mundo vende o item X atualmente?
+10. Quais profissões ainda faltam no salão de troca de um mundo para cobrir todos os itens desejados?
 
 ---
 

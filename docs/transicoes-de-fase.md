@@ -62,7 +62,7 @@ Como ler:
 
 - A irreversibilidade do crescimento e a repetição do ciclo saudável/zumbi ficam explícitas no modelo.
 - A proposta já prevê os eventos de zumbificação e cura, que estão no escopo da proposta (`docs/proposta.md`, seção 1).
-- A proposta dá onde ancorar os fatos ligados à cura, como o desconto que o jogador que curou recebe (questão de competência 11).
+- A proposta dá onde ancorar os fatos ligados à cura, como o desconto que o jogador que curou recebe.
 
 ### Limitações
 
