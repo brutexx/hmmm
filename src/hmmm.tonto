@@ -7,7 +7,11 @@ kind Jogador
 
 /// Um bloco que um aldeão pode reivindicar como seu local de trabalho,
 /// como o defumador ou o suporte de poções.
-kind BlocoDeTrabalho
+kind BlocoDeTrabalho {
+    /// O tipo do bloco, como defumador ou suporte de poções. Um bloco não
+    /// muda de tipo.
+    @instantiation [0..*] -- [1] (const) TipoDeBlocoDeTrabalho
+}
 
 kind Aldeao
 
@@ -28,6 +32,18 @@ disjoint complete genset saúde
 ///
 /// As instâncias são as profissões, e não os aldeões que as exercem.
 type Profissao
+
+/// Um tipo de bloco de trabalho, como o defumador ou o suporte de poções.
+///
+/// As instâncias são os tipos de bloco, e não os blocos colocados em um
+/// mundo.
+type TipoDeBlocoDeTrabalho
+
+/// A profissão que um aldeão assume ao reivindicar um bloco deste tipo.
+///
+/// Cada profissão tem um único tipo de bloco de trabalho, e cada tipo de
+/// bloco serve a uma única profissão.
+relation TipoDeBlocoDeTrabalho [1] -- determina -- [1] Profissao
 
 /// Um aldeão que exerce uma profissão.
 ///
