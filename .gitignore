@@ -3,3 +3,20 @@
 .codex/
 
 build/
+# Arquivos auxiliares do LaTeX (docs/relatorio/compilar.ps1)
+*.aux
+*.bbl
+*.blg
+*.log
+*.abs
+*.out
+*.toc
+*.fls
+*.fdb_latexmk
+*.synctex.gz
+*.xmpdata
+pdfa.xmpi
+
+# Cache do Python
+__pycache__/
+*.pyc
