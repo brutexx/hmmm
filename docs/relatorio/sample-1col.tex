@@ -36,24 +36,50 @@
   morestring=[b]",
 }
 \lstdefinestyle{hmmm}{
-  basicstyle=\ttfamily\small,
+  basicstyle=\ttfamily\footnotesize,
   keywordstyle=\bfseries,
   columns=fullflexible,
   keepspaces=true,
+  showstringspaces=false,
   frame=lines,
 }
 \renewcommand{\lstlistingname}{Listagem}
+\lstset{literate=
+  {á}{{\'a}}1 {à}{{\`a}}1 {â}{{\^a}}1 {ã}{{\~a}}1 {é}{{\'e}}1 {ê}{{\^e}}1
+  {í}{{\'i}}1 {ó}{{\'o}}1 {ô}{{\^o}}1 {õ}{{\~o}}1 {ú}{{\'u}}1 {ç}{{\c{c}}}1
+  {—}{{---}}1}
+%% Consulta de consultas/<arquivo>.rq, a partir da linha #3 (sem os
+%% comentários iniciais e os prefixos). #1: número da QC; #4: a pergunta;
+%% #5: a resposta obtida com a A-box de exemplo.
+\newcommand{\consulta}[5]{%
+  \par\Needspace{12\baselineskip}%
+  \lstinputlisting[style=hmmm, language=SPARQL, firstline=#3, emptylines=0,
+    aboveskip=1.5\baselineskip, belowskip=0.3\baselineskip,
+    caption={\raggedright QC~#1: #4}, label=lst:qc#1]{../../consultas/#2.rq}
+  \noindent\textit{Resposta:} #5\par}
 
-%% Grafo de instanciação (Figura 2).
+%% Tabelas de classes e associações.
+\usepackage{placeins}
+\usepackage{needspace}
+\renewcommand{\topfraction}{0.95}
+\renewcommand{\floatpagefraction}{0.75}
+\renewcommand{\textfraction}{0.05}
+\newcommand{\assoc}[3]{#1\newline #2 \(\to\) #3}
+\usepackage{tabularx}
+\newcolumntype{Y}{>{\raggedright\arraybackslash}X}
+
+%% Grafos de instanciação (Figuras 2 e 3).
 \usepackage{tikz}
 \usetikzlibrary{arrows.meta}
 \tikzset{
-  inst/.style={draw, rounded corners=2pt, align=center, text width=2.7cm,
+  inst/.style={draw, rounded corners=2pt, align=center, text width=3.2cm,
     inner sep=2pt, font=\scriptsize},
   cat/.style={inst, draw=NavyBlue, fill=NavyBlue!6},
   mundo/.style={inst, draw=ForestGreen, fill=ForestGreen!6},
   rel/.style={-{Stealth[length=4pt]}, semithick},
   tipo/.style={rel, dashed},
+  sub/.style={-{Triangle[open, length=6pt, width=6pt]}, semithick},
+  gufo/.style={inst, draw=gray, fill=gray!8},
   lbl/.style={font=\scriptsize\ttfamily, fill=white, inner sep=1pt},
 }
 %% Rótulo de um nó: o IRI e, abaixo, as classes do modelo e os atributos.
@@ -223,6 +249,14 @@ correspondência entre profissões e blocos de trabalho, da página
 identificadores de itens, profissões e blocos são os do próprio jogo
 (\texttt{minecraft:smoker} vira \texttt{tipoBloco:smoker}).
 
+\paragraph{Fontes de dados.} A A-box de exemplo foi gerada a
+partir das tabelas de troca da Minecraft Wiki~\cite{MCWikiTrading}. A
+proposta previa também popular os tipos de item com o
+minecraft-data~\cite{MinecraftData}, que traz os itens de cada versão do
+jogo em JSON, e os indivíduos com os arquivos de mundo salvo (formato
+NBT), que guardam a profissão, o nível, a experiência e as ofertas de cada
+aldeão. Essas importações automatizadas ficaram para trabalhos futuros.
+
 \paragraph{Elementos reusados.} A modelagem segue a UFO e o OntoUML, com os
 eventos da UFO-B~\cite{Guizzardi2013Events} e os tipos de ordem superior
 da MLT~\cite{Carvalho2018MLT}. Do catálogo de padrões do Tonto, reusamos a
@@ -235,14 +269,28 @@ propriedades do gUFO.
 \label{sec:ontologia}
 
 A Figura~\ref{fig:modelo} mostra o diagrama OntoUML da hmmm, com 17
-classes, uma enumeração e 14 associações. A seguir, descrevemos o
-diagrama em quatro partes.
+classes, uma enumeração e 14 associações, desenhado pelo
+\texttt{tonto-view} a partir de \texttt{src/hmmm.tonto}. As cores seguem
+a convenção do OntoUML para a natureza de cada classe: vermelho para os
+tipos de objetos (\textit{kind}, \textit{phase}, \textit{role},
+\textit{historicalRole} e \textit{mixin}), verde para o \textit{relator},
+azul para o modo, amarelo para o evento e lilás para os tipos de ordem
+superior (\textit{type}). As setas de ponta vazada são especializações; o
+rótulo junto a elas nomeia o conjunto de generalização e diz se é disjunto
+e completo. As demais linhas são associações, com o estereótipo entre
+\guillemotleft\,\guillemotright, o nome, um triângulo que indica a
+direção de leitura e a cardinalidade de cada ponta; o cadeado marca uma ponta imutável
+(\texttt{const}) e \texttt{\{addOnly\}}, uma ponta que só cresce. Nos
+parágrafos a seguir, o diagrama é descrito em quatro partes, e as
+Tabelas~\ref{tab:classes} e~\ref{tab:associacoes} resumem cada classe e
+cada associação.
 
-\begin{figure}
+\begin{figure}[tp]
   \centering
-  \fbox{\parbox[c][8cm][c]{0.9\linewidth}{\centering
-    \pendente{diagrama gerado com o tonto-view}}}
-  \caption{Diagrama OntoUML da ontologia hmmm.}
+  \includegraphics[width=\linewidth]{figuras/hmmm-diagrama.pdf}
+  \caption{Diagrama OntoUML da ontologia hmmm, gerado pelo
+    \texttt{tonto-view} com as posições salvas em
+    \texttt{src/views/hmmm.tontoview}.}
   \label{fig:modelo}
 \end{figure}
 
@@ -314,69 +362,183 @@ reabastecimento. Cada \texttt{Troca} é a manifestação
 
 Algumas regras do jogo ficam fora da estrutura e estão na documentação das
 classes: só um aldeão empregado negocia; a profissão fixada não muda; o
-bloco reivindicado é o da profissão do aldeão; e o tipo de uma oferta é da
-profissão do aldeão e de um nível que ele já alcançou.
+bloco reivindicado é o da profissão do aldeão; o tipo de uma oferta é da
+profissão do aldeão e de um nível que ele já alcançou; e um aldeão adulto
+não volta a ser bebê. A cardinalidade também não captura a regra de
+sorteio (até duas ofertas por nível), que fica na documentação de
+\texttt{OfertaDeTroca}.
 
-\section{Exemplo de instanciação}
+\begin{table}[tp]
+  \caption{Classes da hmmm. Os atributos estão entre parênteses.}
+  \label{tab:classes}
+  \footnotesize
+  \begin{tabularx}{\linewidth}{@{}l l Y@{}}
+    \toprule
+    Classe & Estereótipo & Descrição \\
+    \midrule
+    \texttt{Jogador} & \textit{kind} &
+      Pessoa que joga Minecraft em um mundo e negocia com aldeões. \\
+    \texttt{Aldeao} & \textit{kind} &
+      Habitante de uma vila. Dá a identidade que o aldeão mantém ao
+      crescer, ao virar zumbi, ao ser curado e ao mudar de profissão. \\
+    \texttt{AldeaoBebe} & \textit{phase} &
+      Aldeão que ainda não cresceu. Partição \texttt{estagiosDaVida}. \\
+    \texttt{AldeaoAdulto} & \textit{phase} &
+      Aldeão que já cresceu e não volta a ser bebê. Partição
+      \texttt{estagiosDaVida}. \\
+    \texttt{AldeaoSaudavel} & \textit{phase} &
+      Aldeão que não está zumbificado. Partição \texttt{saúde}. \\
+    \texttt{AldeaoZumbi} & \textit{phase} &
+      O mesmo aldeão, enquanto está zumbificado. Partição \texttt{saúde}. \\
+    \texttt{AldeaoEmpregado} & \textit{mixin} &
+      Aldeão que exerce uma profissão, por reivindicar um bloco, por já ter
+      negociado ou pelas duas coisas (\texttt{experiencia}: pontos
+      acumulados negociando; \texttt{nivel}: o nível alcançado na
+      profissão). \\
+    \texttt{AldeaoEmpregadoComBloco} & \textit{role} &
+      Aldeão empregado que reivindica um bloco de trabalho. Fundado na
+      \texttt{Reivindicacao}. \\
+    \texttt{AldeaoComProfissaoFixada} & \textit{historicalRole} &
+      Aldeão que já negociou ao menos uma vez; a profissão dele não muda
+      mais. Derivado de \texttt{Aldeao.negociouEm}. \\
+    \texttt{Reivindicacao} & \textit{relator} &
+      O vínculo entre um aldeão e o bloco de trabalho que ele reivindicou;
+      termina se o bloco for destruído. \\
+    \texttt{BlocoDeTrabalho} & \textit{kind} &
+      Um bloco colocado no mundo que um aldeão pode reivindicar, como um
+      defumador específico. \\
+    \texttt{TipoDeBlocoDeTrabalho} & \textit{type} &
+      Tipo de ordem superior cujas instâncias são os tipos de bloco
+      (defumador, suporte de poções, \ldots). \\
+    \texttt{Profissao} & \textit{type} &
+      Tipo de ordem superior cujas instâncias são as profissões
+      (açougueiro, clérigo, \ldots); cada uma é um tipo de aldeão
+      empregado. \\
+    \texttt{TipoDeItem} & \textit{type} &
+      Tipo de ordem superior cujas instâncias são os tipos de item
+      (esmeralda, trigo, \ldots), e não os itens de um inventário. \\
+    \texttt{TipoDeOferta} & \textit{type} &
+      Troca prevista pelo jogo para uma profissão (\texttt{nivel}: a partir
+      de quando pode ser sorteada; \texttt{usosMaximos}: usos antes de
+      esgotar; \texttt{experienciaConcedida}: experiência por troca). \\
+    \texttt{OfertaDeTroca} & \textit{intrinsicMode} &
+      Disposição de um aldeão empregado de entregar um item em troca dos
+      que pede (\texttt{quantidadePedida}, \texttt{quantidadePedidaTambem},
+      \texttt{quantidadeOferecida}: quantidades sorteadas; \texttt{usos}:
+      usos desde o último reabastecimento). \\
+    \texttt{Troca} & \textit{event} &
+      Um jogador e um aldeão negociaram: o jogador entregou os itens
+      pedidos e recebeu o oferecido. \\
+    \texttt{NivelDeProfissao} & \textit{enum} &
+      Os cinco níveis: Novato, Aprendiz, Qualificado, Experiente e
+      Mestre. \\
+    \bottomrule
+  \end{tabularx}
+\end{table}
 
-A Figura~\ref{fig:instancias} mostra, como grafo, um trecho da A-box de
-exemplo. Acima da linha tracejada estão elementos do catálogo do jogo;
-abaixo, os indivíduos de um mundo de teste. As setas tracejadas são
+\begin{table}[tp]
+  \caption{Associações da hmmm. A cardinalidade é lida como ``origem :
+    destino'': no par \([0..*] : [1]\), cada destino se liga a qualquer
+    número de origens, e cada origem a exatamente um destino. ``(c)''
+    marca a ponta imutável (\texttt{const}) e ``(a)'', a que só cresce
+    (\texttt{addOnly}).}
+  \label{tab:associacoes}
+  \footnotesize
+  \begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash}p{6.1cm} l Y@{}}
+    \toprule
+    Associação (origem \(\to\) destino) & Card. & Significado \\
+    \midrule
+    \assoc{\textit{instantiation}}{\texttt{BlocoDeTrabalho}}{\texttt{TipoDeBlocoDeTrabalho}} & \([0..*] : [1]\)(c) &
+      O tipo do bloco, que não muda. \\
+    \assoc{\textit{instantiation}}{\texttt{AldeaoEmpregado}}{\texttt{Profissao}} & \([0..*] : [1]\) &
+      A profissão que o aldeão exerce; só muda antes da primeira troca. \\
+    \assoc{\textit{instantiation}}{\texttt{OfertaDeTroca}}{\texttt{TipoDeOferta}} & \([0..*] : [1]\)(c) &
+      O tipo previsto no catálogo de que a oferta é um caso. \\
+    \assoc{\texttt{determina}}{\texttt{TipoDeBlocoDeTrabalho}}{\texttt{Profissao}} & \([1] : [1]\) &
+      A profissão que o aldeão assume ao reivindicar um bloco do tipo. \\
+    \assoc{\textit{mediation}}{\texttt{Reivindicacao}}{\texttt{AldeaoEmpregadoComBloco}} & \([1] : [1]\)(c) &
+      O aldeão que reivindicou; cada aldeão no papel tem uma
+      reivindicação. \\
+    \assoc{\textit{mediation}}{\texttt{Reivindicacao}}{\texttt{BlocoDeTrabalho}} & \([0..1] : [1]\)(c) &
+      O bloco reivindicado; um bloco é reivindicado por no máximo um
+      aldeão. \\
+    \assoc{\textit{participation} \texttt{negociouEm}}{\texttt{Aldeao}}{\texttt{Troca}} & \([1]\)(c)\(: [0..*]\)(a) &
+      O aldeão que participou da troca; cada troca tem exatamente um. \\
+    \assoc{\textit{participation} \texttt{negociouEm}}{\texttt{Jogador}}{\texttt{Troca}} & \([1]\)(c)\(: [0..*]\)(a) &
+      O jogador que participou da troca; cada troca tem exatamente um. \\
+    \assoc{\textit{characterization}}{\texttt{OfertaDeTroca}}{\texttt{AldeaoEmpregado}} & \([0..*] : [1]\)(c) &
+      O aldeão em que a oferta inere; ela não passa para outro aldeão. \\
+    \assoc{\textit{manifestation} \texttt{manifestouSeEm}}{\texttt{OfertaDeTroca}}{\texttt{Troca}} & \([1]\)(c)\(: [0..*]\)(a) &
+      As trocas feitas por meio da oferta; cada troca manifesta uma. \\
+    \assoc{\texttt{pertenceA}}{\texttt{TipoDeOferta}}{\texttt{Profissao}} & \([0..*] : [1]\) &
+      A profissão cujos aldeões podem sortear ofertas do tipo. \\
+    \assoc{\texttt{pede}}{\texttt{TipoDeOferta}}{\texttt{TipoDeItem}} & \([0..*] : [1]\) &
+      O primeiro item que o aldeão pede. \\
+    \assoc{\texttt{pedeTambem}}{\texttt{TipoDeOferta}}{\texttt{TipoDeItem}} & \([0..*] : [0..1]\) &
+      O segundo item pedido, quando há. \\
+    \assoc{\texttt{oferece}}{\texttt{TipoDeOferta}}{\texttt{TipoDeItem}} & \([0..*] : [1]\) &
+      O item que o aldeão entrega. \\
+    \bottomrule
+  \end{tabularx}
+\end{table}
+
+\section{Exemplos de instanciação}
+
+Os exemplos usam a A-box de \texttt{dados/exemplo.ttl}
+(Seção~\ref{sec:implementacao}) e são desenhados como grafos RDF: cada nó
+é um recurso, identificado pelo IRI abreviado, e cada aresta, uma tripla.
+A Figura~\ref{fig:instancias} mostra um trecho da A-box de exemplo. À
+esquerda da linha tracejada estão elementos do catálogo do jogo; à
+direita, os indivíduos de um mundo de teste. As setas tracejadas são
 \texttt{rdf:type}: \texttt{profissao:butcher} é instância de
 \texttt{Profissao} e, ao mesmo tempo, o tipo de \texttt{aldeao-1}, e o
 mesmo vale para os tipos de bloco e de oferta.
 
-\begin{figure}
+\begin{figure}[tbp]
   \centering
   \resizebox{\linewidth}{!}{%
   \begin{tikzpicture}
     % Catálogo do jogo
-    \node[cat] (smoker) at (0,3.9)
+    \node[cat] (smoker) at (0,10)
       {\no{tipoBloco:smoker}{a TipoDeBlocoDeTrabalho}};
-    \node[cat] (butcher) at (2.95,3.9)
-      {\no{profissao:butcher}{a Profissao}};
-    \node[cat] (tA) at (5.9,3.9)
+    \node[cat] (butcher) at (0,8.3) {\no{profissao:butcher}{a Profissao}};
+    \node[cat] (tA) at (0,6.5)
       {\texttt{tipo:butcher-1-}\\\no{emerald-rabbit\_stew}{a TipoDeOferta\\
-        usosMaximos: 12}};
-    \node[cat] (rs) at (8.85,4.95) {\no{item:rabbit\_stew}{a TipoDeItem}};
-    \node[cat] (em) at (8.85,3.9) {\no{item:emerald}{a TipoDeItem}};
-    \node[cat] (rf) at (8.85,2.85) {\no{item:rotten\_flesh}{a TipoDeItem}};
-    \node[cat] (tB) at (11.8,3.9)
+        nivel: Novato, usosMaximos: 12}};
+    \node[cat] (tB) at (0,4.1)
       {\texttt{tipo:cleric-1-}\\\no{rotten\_flesh-emerald}{a TipoDeOferta\\
-        usosMaximos: 16}};
-    \node[cat] (cleric) at (14.75,3.9)
-      {\no{profissao:cleric}{a Profissao}};
+        nivel: Novato, usosMaximos: 16}};
+    \node[cat] (cleric) at (0,2.2) {\no{profissao:cleric}{a Profissao}};
+    \node[cat] (rs) at (-4.3,6.9) {\no{item:rabbit\_stew}{a TipoDeItem}};
+    \node[cat] (em) at (-4.3,5.3) {\no{item:emerald}{a TipoDeItem}};
+    \node[cat] (rf) at (-4.3,3.7) {\no{item:rotten\_flesh}{a TipoDeItem}};
 
     \draw[rel] (smoker) -- node[lbl] {determina} (butcher);
     \draw[rel] (tA) -- node[lbl] {pertenceA} (butcher);
+    \draw[rel] (tB) -- node[lbl] {pertenceA} (cleric);
     \draw[rel] (tA) -- node[lbl] {oferece} (rs);
     \draw[rel] (tA) -- node[lbl] {pede} (em);
     \draw[rel] (tB) -- node[lbl] {oferece} (em);
     \draw[rel] (tB) -- node[lbl] {pede} (rf);
-    \draw[rel] (tB) -- node[lbl] {pertenceA} (cleric);
 
     % Separação entre os dois níveis
-    \draw[dashed, gray] (-1.45,2.15) -- (16.2,2.15);
-    \node[anchor=south east, font=\scriptsize\itshape, gray]
-      at (16.2,2.15) {catálogo do jogo};
+    \draw[dashed, gray] (2.3,1.0) -- (2.3,11.1);
     \node[anchor=north east, font=\scriptsize\itshape, gray]
-      at (16.2,2.15) {mundo de teste};
+      at (2.2,11.1) {catálogo do jogo};
+    \node[anchor=north west, font=\scriptsize\itshape, gray]
+      at (2.4,11.1) {mundo de teste};
 
     % Mundo de teste
-    \node[mundo] (bloco) at (0,1.0)
-      {\no{mundo:defumador-1}{a BlocoDeTrabalho}};
-    \node[mundo] (a1) at (2.95,1.0)
+    \node[mundo] (bloco) at (4.7,10) {\no{mundo:defumador-1}{a BlocoDeTrabalho}};
+    \node[mundo] (a1) at (4.7,8.3)
       {\no{mundo:aldeao-1}{a AldeaoEmpregadoComBloco\\nivel: Novato}};
-    \node[mundo] (o12) at (5.9,1.0)
-      {\no{mundo:oferta-1-2}{a OfertaDeTroca\\usos: 0}};
-    \node[mundo] (o21) at (11.8,1.0)
-      {\no{mundo:oferta-2-1}{a OfertaDeTroca\\usos: 5}};
-    \node[mundo] (a2) at (14.75,1.0)
+    \node[mundo] (o12) at (4.7,6.5) {\no{mundo:oferta-1-2}{a OfertaDeTroca\\usos: 0}};
+    \node[mundo] (o21) at (4.7,4.1) {\no{mundo:oferta-2-1}{a OfertaDeTroca\\usos: 5}};
+    \node[mundo] (a2) at (4.7,2.2)
       {\no{mundo:aldeao-2}{a AldeaoComProfissaoFixada\\nivel: Aprendiz}};
-    \node[mundo] (reiv) at (1.475,-0.75)
-      {\no{mundo:reivindicacao-1}{a Reivindicacao}};
-    \node[mundo] (steve) at (8.85,-0.75) {\no{mundo:steve}{a Jogador}};
-    \node[mundo] (troca) at (11.8,-0.75) {\no{mundo:troca-1}{a Troca}};
+    \node[mundo] (reiv) at (10.2,9.15) {\no{mundo:reivindicacao-1}{a Reivindicacao}};
+    \node[mundo] (troca) at (10.2,3.15) {\no{mundo:troca-1}{a Troca}};
+    \node[mundo] (steve) at (10.2,1.3) {\no{mundo:steve}{a Jogador}};
 
     \draw[tipo] (bloco) -- (smoker);
     \draw[tipo] (a1) -- (butcher);
@@ -384,12 +546,12 @@ mesmo vale para os tipos de bloco e de oferta.
     \draw[tipo] (o21) -- (tB);
     \draw[tipo] (a2) -- (cleric);
 
-    \draw[rel] (reiv) -- node[lbl] {mediates} (bloco);
-    \draw[rel] (reiv) -- node[lbl] {mediates} (a1);
+    \draw[rel] (reiv) -- node[lbl, sloped] {mediates} (bloco);
+    \draw[rel] (reiv) -- node[lbl, sloped] {mediates} (a1);
     \draw[rel] (o12) -- node[lbl] {inheresIn} (a1);
     \draw[rel] (o21) -- node[lbl] {inheresIn} (a2);
-    \draw[rel] (o21) -- node[lbl] {manifestouSeEm} (troca);
-    \draw[rel] (a2) -- node[lbl] {negociouEm} (troca);
+    \draw[rel] (o21) -- node[lbl, sloped] {manifestouSeEm} (troca);
+    \draw[rel] (a2) -- node[lbl, sloped] {negociouEm} (troca);
     \draw[rel] (steve) -- node[lbl] {negociouEm} (troca);
   \end{tikzpicture}%
   }
@@ -413,15 +575,73 @@ empregado por ser \texttt{AldeaoComProfissaoFixada}: ele e o jogador
 Os dois aldeões também são \texttt{AldeaoAdulto} e
 \texttt{AldeaoSaudavel}.
 
+A Figura~\ref{fig:niveis} detalha os três níveis de instanciação em torno
+do \texttt{aldeao-1}. No alto está o tipo de ordem superior
+\texttt{Profissao}, subclasse de \texttt{gufo:Type}. No meio estão as
+classes: as do modelo, como \texttt{AldeaoEmpregado} e as fases de
+\texttt{Aldeao}, e a que vem dos dados, \texttt{profissao:butcher}, que é
+ao mesmo tempo instância de \texttt{Profissao} e subclasse de
+\texttt{AldeaoEmpregado}. A relação \texttt{gufo:partitions} diz que as
+profissões dividem os aldeões empregados, sem sobreposição. Embaixo está
+o indivíduo. O \texttt{aldeao-1} é instância direta de quatro classes,
+uma por aspecto do modelo: a profissão (\texttt{profissao:butcher}), a
+forma de emprego (\texttt{AldeaoEmpregadoComBloco}) e uma fase de cada
+partição. Que ele é \texttt{AldeaoEmpregado} e \texttt{Aldeao} decorre
+das subclasses e não precisa ser declarado; um raciocinador RDFS ou OWL o
+infere. Os tipos de bloco e os tipos de oferta seguem o mesmo padrão:
+\texttt{tipoBloco:smoker} é instância de \texttt{TipoDeBlocoDeTrabalho} e
+subclasse de \texttt{BlocoDeTrabalho}, e cada tipo de oferta é instância
+de \texttt{TipoDeOferta} e subclasse de \texttt{OfertaDeTroca}.
+
+\begin{figure}[tbp]
+  \centering
+  \begin{tikzpicture}
+    \node[gufo] (type) at (0,6.9) {\no{gufo:Type}{classe do gUFO}};
+    \node[cat] (P) at (0,5.2) {\no{hmmm:Profissao}{type}};
+    \node[cat] (AE) at (3.7,3.4) {\no{hmmm:AldeaoEmpregado}{mixin}};
+    \node[cat] (A) at (9.25,3.4) {\no{hmmm:Aldeao}{kind}};
+    \node[cat] (butcher) at (0,1.8) {\no{profissao:butcher}{vem dos dados}};
+    \node[cat] (AEB) at (3.7,1.8)
+      {\no{hmmm:AldeaoEmpregado-}{ComBloco (role)}};
+    \node[cat] (AA) at (7.4,1.8) {\no{hmmm:AldeaoAdulto}{phase}};
+    \node[cat] (AS) at (11.1,1.8) {\no{hmmm:AldeaoSaudavel}{phase}};
+    \node[mundo] (a1) at (5.55,-0.4)
+      {\no{mundo:aldeao-1}{experiencia: 0, nivel: Novato}};
+
+    \draw[sub] (P) -- (type);
+    \draw[rel] (P) -- node[lbl, sloped] {gufo:partitions} (AE);
+    \draw[tipo] (butcher) -- (P);
+    \draw[sub] (butcher) -- (AE);
+    \draw[sub] (AEB) -- (AE);
+    \draw[sub] (AEB) -- (A);
+    \draw[sub] (AA) -- (A);
+    \draw[sub] (AS) -- (A);
+    \draw[tipo] (a1) -- (butcher);
+    \draw[tipo] (a1) -- (AEB);
+    \draw[tipo] (a1) -- (AA);
+    \draw[tipo] (a1) -- (AS);
+
+    \draw[dashed, gray] (-1.8,4.4) -- (12.9,4.4);
+    \draw[dashed, gray] (-1.8,0.65) -- (12.9,0.65);
+    \node[anchor=south east, font=\scriptsize\itshape, gray]
+      at (12.9,4.4) {tipos de ordem superior};
+    \node[anchor=north east, font=\scriptsize\itshape, gray]
+      at (12.9,4.4) {classes};
+    \node[anchor=north east, font=\scriptsize\itshape, gray]
+      at (12.9,0.65) {indivíduos do mundo};
+  \end{tikzpicture}
+  \caption{Os três níveis de instanciação em torno do \texttt{aldeao-1}.
+    Setas tracejadas são \texttt{rdf:type}; setas de ponta vazada,
+    \texttt{rdfs:subClassOf}.}
+  \label{fig:niveis}
+\end{figure}
+
+\FloatBarrier
 \section{Implementação e consultas}
+\label{sec:implementacao}
 
 O verificador do Tonto (versão 0.9.4) não aponta erros nem avisos no
-modelo. Restam cinco dicas que sugerem um estereótipo para as associações
-entre tipos (\texttt{determina}, \texttt{pertenceA}, \texttt{pede},
-\texttt{pedeTambem} e \texttt{oferece}). Nenhum dos sugeridos se aplica:
-elas não ligam um tipo às suas instâncias, como uma \textit{instantiation},
-e não há \textit{relator}, qualidade ou evento que as fundamente; são
-fatos do catálogo do jogo. Na exportação, \texttt{Profissao},
+modelo. Na exportação, \texttt{Profissao},
 \texttt{TipoDeBlocoDeTrabalho} e \texttt{TipoDeOferta} viram subclasses de
 \texttt{gufo:Type} que particionam (\texttt{gufo:partitions})
 \texttt{AldeaoEmpregado}, \texttt{BlocoDeTrabalho} e
@@ -432,25 +652,89 @@ A A-box de exemplo traz as treze profissões e os seus tipos de bloco, 23
 tipos de item e os 22 tipos de oferta do açougueiro e do clérigo, montados
 manualmente a partir da Minecraft Wiki, e o mundo de teste da
 Figura~\ref{fig:instancias}, inventado, com um jogador, um bloco, dois
-aldeões, seis ofertas e uma troca: 873 triplas, com o T-box. Cada questão de
-competência tem uma consulta SPARQL. As que cruzam os dois níveis ligam o
-aldeão à profissão com o padrão \texttt{?aldeao a ?profissao .
-?profissao a hmmm:Profissao}, possível porque as profissões são instâncias
-de um tipo de ordem superior.
-% TODO: se a A-box foi carregada no Stardog, dizer aqui como.
-Executadas sobre essa A-box com o RDFLib~\cite{RDFLib}, as consultas dão
-as respostas esperadas. Por exemplo, o ensopado de coelho só é oferecido
-pelo açougueiro novato (QC~2) e o \texttt{aldeao-1} o vende agora (QC~9);
-oito itens só são oferecidos por uma das duas profissões (QC~3); a
-profissão do \texttt{aldeao-1} ainda pode mudar, e a do \texttt{aldeao-2}
-está fixada (QC~5); e o \texttt{aldeao-1} poderá vender frango assado como
-Aprendiz (QC~8).
+aldeões, seis ofertas e uma troca: 873 triplas, com o T-box. Para o grafo
+de conhecimento, o T-box exportado e o gUFO foram carregados no
+Stardog~\cite{Stardog} no grafo de esquema usado pelo raciocínio, e a
+A-box no grafo padrão; o Stardog não segue o \texttt{owl:imports} do
+gUFO, que por isso é carregado à parte.
+
+Cada questão de competência tem uma consulta SPARQL, no arquivo
+\texttt{consultas/NN\_*.rq} do repositório, em que \texttt{NN} é o
+número da questão. As Listagens~\ref{lst:qc1} a~\ref{lst:qc10} reproduzem o
+corpo de cada uma, sem os comentários iniciais; os prefixos, comuns a
+todas, estão logo abaixo. As consultas com parâmetro recebem o valor em uma
+cláusula \texttt{VALUES}, preenchida com um exemplo. As que cruzam os dois
+níveis ligam o aldeão à profissão com o padrão \texttt{?aldeao a
+?profissao . ?profissao a hmmm:Profissao}, possível porque as profissões
+são instâncias de um tipo de ordem superior. Executadas sobre a A-box de
+exemplo com o RDFLib~\cite{RDFLib}, todas dão as respostas esperadas,
+indicadas abaixo de cada listagem.
+
+\begin{lstlisting}[style=hmmm, language=SPARQL, title={Prefixos usados nas
+  consultas}]
+PREFIX hmmm: <http://www.semanticweb.org/bruno-vitor/ontologies/2026/11/hmmm#>
+PREFIX item: <http://www.semanticweb.org/bruno-vitor/ontologies/2026/11/hmmm/dados/item/>
+PREFIX profissao: <http://www.semanticweb.org/bruno-vitor/ontologies/2026/11/hmmm/dados/profissao/>
+PREFIX mundo: <http://www.semanticweb.org/bruno-vitor/ontologies/2026/11/hmmm/dados/mundo-teste/>
+\end{lstlisting}
+
+%% O terceiro argumento é a primeira linha depois dos comentários e dos
+%% prefixos de cada arquivo; confira se as consultas mudarem.
+\consulta{1}{01_item_obtivel_por_troca}{10}{O item X pode ser obtido por
+  troca com algum aldeão?}{Para a pérola do End, \texttt{true}: o clérigo
+  experiente a vende.}
+
+\consulta{2}{02_profissao_e_nivel_do_item}{7}{Qual profissão, em qual
+  nível, pode oferecer o item X?}{O ensopado de coelho só é oferecido pelo
+  açougueiro novato.}
+
+\consulta{3}{03_itens_de_profissao_unica}{10}{Quais itens só podem ser
+  obtidos com aldeões de uma única profissão?}{Oito itens: frango assado,
+  costeleta de porco assada e ensopado de coelho, do açougueiro; pérola do
+  End, frasco de experiência, pedra luminosa, lápis-lazúli e pó de
+  redstone, do clérigo. A exclusividade vale para o catálogo carregado, que
+  só tem essas duas profissões.}
+
+\consulta{4}{04_bloco_da_profissao}{11}{Qual bloco um aldeão precisa
+  reivindicar para assumir a profissão X?}{Para o açougueiro, o defumador
+  (\texttt{tipoBloco:smoker}).}
+
+\consulta{5}{05_profissao_fixada}{10}{Um aldeão com a profissão X ainda
+  pode mudar de profissão, ou ela já está fixada?}{A profissão do
+  \texttt{aldeao-1} ainda pode mudar, e a do \texttt{aldeao-2} está fixada
+  por troca.}
+
+\consulta{6}{06_ofertas_no_nivel}{10}{Quais ofertas um aldeão desbloqueia
+  ao atingir o nível Y?}{Para o \texttt{aldeao-2} no nível Aprendiz, os
+  dois tipos de oferta do clérigo aprendiz, que ele de fato sorteou
+  (\texttt{oferta-2-3} e \texttt{oferta-2-4}).}
+
+\consulta{7}{07_profissoes_que_compram_item}{8}{Quais profissões compram o
+  item X em troca de esmeraldas?}{O frango cru é comprado pelo
+  açougueiro.}
+
+\consulta{8}{08_ofertas_futuras_para_item}{14}{Um aldeão empregado ainda
+  pode vir a oferecer o item X nos níveis que não desbloqueou?}{O
+  \texttt{aldeao-1}, açougueiro novato, poderá vender frango assado como
+  Aprendiz. A exportação não guarda a ordem dos níveis, que a consulta
+  explicita com as duas tabelas \texttt{VALUES}.}
+
+\consulta{9}{09_aldeao_que_vende_item_no_mundo}{10}{Algum aldeão de um
+  mundo vende o item X atualmente?}{O \texttt{aldeao-1} vende ensopado de
+  coelho pela \texttt{oferta-1-2}, ainda não usada. As ofertas esgotadas,
+  com \texttt{usos} igual a \texttt{usosMaximos}, ficam de fora.}
+
+\consulta{10}{10_profissoes_faltantes_no_salao}{14}{Quais profissões
+  faltam no salão de troca de um mundo para cobrir os itens
+  desejados?}{Para ensopado de coelho, pérola do End e frasco de
+  experiência, o resultado é vazio: não falta nenhuma profissão, pois o
+  açougueiro e o clérigo do mundo de teste já cobrem os três itens.}
 
 Sob a hipótese de mundo aberto, uma resposta negativa não prova ausência:
-um \texttt{false} na QC~1 só é conclusivo se o catálogo carregado estiver
-completo. Além disso, a exportação não guarda a ordem dos níveis, que a
-QC~8 explicita com uma tabela \texttt{VALUES}.
+um \texttt{false} na QC~1, ou um resultado vazio na QC~10, só é
+conclusivo se o catálogo e o mundo carregados estiverem completos.
 
+\FloatBarrier
 \section{Conclusão}
 
 A hmmm descreve a economia de aldeões do Minecraft em dois níveis, o
@@ -467,10 +751,10 @@ mundos salvos.
 %% (and NOT an unnumbered section). This ensures the proper
 %% identification of the section in the article metadata, and the
 %% consistent spelling of the heading.
-\begin{acknowledgments}
-  Agradecemos ao professor da disciplina \pendente{nome} pela sugestão de
-  tratar a profissão como um tipo de ordem superior.
-\end{acknowledgments}
+% \begin{acknowledgments}
+%   Agradecemos ao professor da disciplina pela sugestão de tratar a
+%   profissão como um tipo de ordem superior.
+% \end{acknowledgments}
 
 %% The declaration on generative AI comes in effect
 %% in Janary 2025. See also
@@ -478,8 +762,8 @@ mundos salvos.
 %% Categorias de https://ceur-ws.org/GenAI/Taxonomy.html.
 \section*{Declaration on Generative AI}
   Durante a preparação deste trabalho, os autores usaram o Claude Opus 5.5
-  (Anthropic) para: Drafting content, Generate images e Formatting
-  assistance. Após o uso, os autores revisaram e editaram o conteúdo
+  (Anthropic), por meio do assistente Kiro, para: Drafting content,
+  Generate images e Formatting assistance. Após o uso, os autores revisaram e editaram o conteúdo
   conforme necessário e assumem total responsabilidade pelo conteúdo da
   publicação.
 
